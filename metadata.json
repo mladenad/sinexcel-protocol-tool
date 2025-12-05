@@ -1,0 +1,4 @@
+{
+  "name": "Sinexcel EV Charger Protocol Tool",
+  "description": "Diagnostic utility for Sinexcel EV Charger Modules (V2.6). Supports CAN frame generation, scaling, and decoding."
+}
