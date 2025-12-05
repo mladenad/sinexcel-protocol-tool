@@ -9,6 +9,8 @@ import { ByteGrid } from './components/ByteGrid';
 
 const App: React.FC = () => {
     // --- State: Command Generator ---
+    const [sourceGroup, setSourceGroup] = useState<number>(0);
+    const [sourceSub, setSourceSub] = useState<number>(0);
     const [targetGroup, setTargetGroup] = useState<number>(1);
     const [targetSub, setTargetSub] = useState<number>(0); // 0 = Broadcast in group
     const [selectedRegId, setSelectedRegId] = useState<string>("0x0021");
@@ -50,14 +52,16 @@ const App: React.FC = () => {
         if (isNaN(numValue)) numValue = 0;
         
         // Clamp inputs for safety
-        const safeGroup = Math.min(31, Math.max(0, targetGroup || 0));
-        const safeSub = Math.min(63, Math.max(0, targetSub || 0));
+        const safeSourceGroup = Math.min(31, Math.max(0, sourceGroup || 0));
+        const safeSourceSub = Math.min(63, Math.max(0, sourceSub || 0));
+        const safeTargetGroup = Math.min(31, Math.max(0, targetGroup || 0));
+        const safeTargetSub = Math.min(63, Math.max(0, targetSub || 0));
 
-        const id = CanProtocolService.buildFrameId(safeGroup, safeSub);
+        const id = CanProtocolService.buildFrameId(safeTargetGroup, safeTargetSub, safeSourceGroup, safeSourceSub);
         const data = CanProtocolService.buildDataPayload(regIdInt, numValue, register.type);
 
         return { id, data };
-    }, [targetGroup, targetSub, selectedRegId, inputValue]);
+    }, [sourceGroup, sourceSub, targetGroup, targetSub, selectedRegId, inputValue]);
 
     // --- Handler: Decode Raw Hex ---
     const handleDecode = () => {
@@ -122,6 +126,34 @@ const App: React.FC = () => {
                     </div>
 
                     <div className="space-y-6">
+                        {/* Source Address */}
+                        <div className="grid grid-cols-2 gap-4">
+                            <div>
+                                <label htmlFor="sourceGroup" className="block text-xs font-mono text-industrial-500 uppercase mb-2">Source Group (0-31)</label>
+                                <input 
+                                    id="sourceGroup"
+                                    type="number" 
+                                    min="0" 
+                                    max="31" 
+                                    value={sourceGroup}
+                                    onChange={(e) => setSourceGroup(parseInt(e.target.value))}
+                                    className="w-full bg-industrial-900 border border-industrial-600 rounded p-2 font-mono focus:border-green-500 outline-none transition-colors"
+                                />
+                            </div>
+                            <div>
+                                <label htmlFor="sourceSub" className="block text-xs font-mono text-industrial-500 uppercase mb-2">Source SubAddr (0-63)</label>
+                                <input 
+                                    id="sourceSub"
+                                    type="number" 
+                                    min="0" 
+                                    max="63" 
+                                    value={sourceSub}
+                                    onChange={(e) => setSourceSub(parseInt(e.target.value))}
+                                    className="w-full bg-industrial-900 border border-industrial-600 rounded p-2 font-mono focus:border-green-500 outline-none transition-colors"
+                                />
+                            </div>
+                        </div>
+
                         {/* Target Address */}
                         <div className="grid grid-cols-2 gap-4">
                             <div>
